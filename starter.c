@@ -7,6 +7,10 @@ typedef void* (*dlysm_func_t)(void* handle, const char* symbol);
 typedef int (*start_func_t)(int argc, char** argv, dlysm_func_t loader);
 
 int main(int argc, char** argv) {
+    char* objectname = NULL;
+    void* object = NULL;
+    start_func_t sym = NULL;
+    int exitcode = 0, dlclose_code = 0;
     if(argc < 2 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "--help") == 0) {
         char* programname = (argc >= 1 ? argv[0] : "starter"); 
         printf(
@@ -22,14 +26,14 @@ int main(int argc, char** argv) {
         programname, programname, programname);
         return EXIT_SUCCESS;
     }
-    char* objectname = argv[1];
-    void* object = dlopen(objectname, RTLD_NOW | RTLD_GLOBAL);
+    objectname = argv[1];
+    object = dlopen(objectname, RTLD_NOW | RTLD_GLOBAL);
     if(object == NULL) {
         fprintf(stderr, "%s: Error! Could not load object file %s, dlopen exited with dlerror %s\n",
             argv[0], objectname, dlerror());
         return EXIT_FAILURE;
     }
-    start_func_t sym = dlsym(object, "start");
+    sym = dlsym(object, "start");
     if(sym == NULL) {
         fprintf(stderr,
             "%s: Error! Could not locate entry point \"start\" in object file %s, dlsym exited with dlerror %s\n"
@@ -38,9 +42,9 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
     
-    int exitcode = sym(argc-1, &argv[1], (dlysm_func_t) &dlsym);
+    exitcode = sym(argc-1, &argv[1], (dlysm_func_t) &dlsym);
     
-    int dlclose_code = dlclose(object);
+    dlclose_code = dlclose(object);
     if(dlclose_code != 0) {
         fprintf(stderr,
             "%s: Error! Could not close object file %s properly, dlclose exited with dlerror %s\n",
