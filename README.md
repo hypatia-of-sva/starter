@@ -22,3 +22,7 @@ util alone, without changing the .so, for linking to a different or newer
 libc, or to add indirection or instrumentation for certain functions (e.g. `malloc`).)
 
 For reference, see the example `test.c`.
+
+## Note
+
+This repo also provides binaries for [32 and 64 bit x86 Linux/Glibc systems](https://github.com/hypatia-of-sva/starter/releases/tag/glibc-x86-binaries), compiled on old distributions for binary compatibility. This allows for the distribution of distro-agnostic binaries (albeit in two files that need to be shipped together).
